@@ -356,8 +356,25 @@ nav {
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
 .gallery-card { container-type: inline-size; position: relative; margin: 0; background: var(--white); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
 .gallery-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.gallery-card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
 .gallery-card figcaption { display: flow-root; padding: 16px 20px; font-size: 0.92rem; color: var(--muted); }
 .gallery-card figcaption strong { color: var(--ink); }
+.slider { position: relative; }
+.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+.slides > * { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.slide-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 34px; height: 34px; border: none; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85); color: var(--navy);
+  font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.slide-btn.prev { left: 8px; }
+.slide-btn.next { right: 8px; }
 .photo-date { position: absolute; top: 66.67cqw; left: 12px; transform: translateY(calc(-100% - 10px)); padding: 4px 12px; border-radius: 999px; background: var(--mint); color: var(--navy); font-size: 0.7rem; font-weight: 700; }
 .highlight { display: block; width: min(320px, 100%); aspect-ratio: 9 / 16; object-fit: cover; margin: 0 auto; border-radius: 22px; }
 @media (min-width: 1000px) and (min-height: 650px) { .gallery-grid { grid-template-columns: repeat(4, 1fr); } }
