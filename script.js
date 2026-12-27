@@ -87,6 +87,19 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 })();
 
+// Photo sliders in the gallery
+document.querySelectorAll(".slider").forEach((slider) => {
+  const slides = slider.querySelector(".slides");
+  const move = (dir) => {
+    const width = slides.clientWidth;
+    const count = slides.children.length;
+    const current = Math.round(slides.scrollLeft / width);
+    slides.scrollTo({ left: ((current + dir + count) % count) * width });
+  };
+  slider.querySelector(".prev").addEventListener("click", () => move(-1));
+  slider.querySelector(".next").addEventListener("click", () => move(1));
+});
+
 // Slow, smooth section scrolling (mouse wheel / touchpad)
 (() => {
   const DURATION = 1000; // bigger = slower
