@@ -15,29 +15,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 2. Handle form submission by opening a pre-filled sponsorship email
-  sponsorForm.addEventListener("submit", (e) => {
+    // 2. Send the inquiry through Formspree
+  sponsorForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const value = (id) => document.getElementById(id).value.trim();
+    feedback.textContent = "Sending...";
 
-    const company = document.getElementById("companyName").value.trim();
-    const email = document.getElementById("contactEmail").value.trim();
-    const tier = packageSelect.value;
-    const notes = document.getElementById("messageText").value.trim();
-
-    const clubEmail = "kchingu@umpsa.edu.my"; // Same address as shown on the page
-    const subject = encodeURIComponent(`Sponsorship Inquiry: ${company} - ${tier}`);
-    const body = encodeURIComponent(
-      `Salam & Hello K-Chingu UMPSA Team,\n\n` +
-      `We are interested in exploring a sponsorship/collaboration opportunity for your 2027 programmes.\n\n` +
-      `• Company / Organization: ${company}\n` +
-      `• Contact Email: ${email}\n` +
-      `• Preferred Package: ${tier}\n` +
-      `• Notes / Programme Interest: ${notes || "Please send us your official sponsorship proposal deck."}\n\n` +
-      `Best regards,\n${company}`
-    );
-
-    feedback.textContent = "Opening your email client with the sponsorship inquiry...";
-    window.location.href = `mailto:${clubEmail}?subject=${subject}&body=${body}`;
+    try {
+      const response = await fetch("https://formspree.io/f/xrpkraka", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          company: value("companyName"),
+          email: value("contactEmail"),
+          package: packageSelect.value,
+          message: value("messageText")
+        })
+      });
+      if (!response.ok) throw new Error();
+      sponsorForm.reset();
+      feedback.textContent = "Thank you! Your inquiry has been sent.";
+    } catch {
+      feedback.textContent = "Sorry, it didn't send. Please email kchingu@umpsa.edu.my.";
+    }
   });
 });
 
@@ -60,3 +60,70 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("scroll", update, { passive: true });
   setTimeout(update, 1500); // stays hidden for 1.5 seconds first
 });
+
+// Count up from 0 when the number comes into view
+(() => {
+  const DURATION = 2000; // milliseconds
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const target = Number(el.dataset.count);
+    const suffix = el.dataset.suffix || "";
+    const show = (n) => (el.textContent = n.toLocaleString("en-MY") + suffix);
+    show(0);
+
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      let start;
+      const step = (time) => {
+        start ??= time;
+        const t = Math.min((time - start) / DURATION, 1);
+        show(Math.round(target * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: 0.6 }).observe(el);
+  });
+})();
+
+// Slow, smooth section scrolling (mouse wheel / touchpad)
+(() => {
+  const DURATION = 1000; // bigger = slower
+  let busy = false, quiet;
+  console.log("glide v2 loaded");
+
+  window.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || !e.deltaY) return;
+    e.preventDefault();
+
+    // ignore the rest of the same swipe
+    clearTimeout(quiet);
+    quiet = setTimeout(() => (quiet = null), 180);
+    if (busy) return;
+
+    const from = window.scrollY;
+    const screen = window.innerHeight;
+    const max = document.documentElement.scrollHeight - screen;
+    const stops = [0, ...[...document.querySelectorAll("main > section")]
+      .map((s) => Math.min(s.getBoundingClientRect().top + from, max)), max];
+    const down = e.deltaY > 0;
+    let to = down ? stops.find((p) => p > from + 5)
+                  : stops.reverse().find((p) => p < from - 5);
+    if (to === undefined) return;
+        // only stop midway if a section is much taller than the window
+    if (Math.abs(to - from) > screen * 1.35) to = from + (down ? 1 : -1) * screen * 0.85;
+
+    busy = true;
+    let start;
+    const step = (time) => {
+      start ??= time;
+      const t = Math.min((time - start) / DURATION, 1);
+      const ease = -(Math.cos(Math.PI * t) - 1) / 2;
+      window.scrollTo({ top: from + (to - from) * ease, behavior: "instant" });
+      if (t < 1) requestAnimationFrame(step);
+      else busy = false;
+    };
+    requestAnimationFrame(step);
+  }, { passive: false });
+})();
